@@ -3,4 +3,4 @@ __pycache__/
 *.pyc
 .env
 database.db
-instance/
+investigation_report.pdf

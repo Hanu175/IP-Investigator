@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Investigation History</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+</head>
+
+<body>
+
+<div class="container mt-5">
+
+    <h2>Investigation History</h2>
+
+    <a href="/"
+       class="btn btn-primary mb-3">
+
+        Back to Dashboard
+
+    </a>
+
+    <table class="table table-bordered">
+
+        <thead>
+
+        <tr>
+            <th>ID</th>
+            <th>IP</th>
+            <th>Country</th>
+            <th>City</th>
+            <th>Threat</th>
+            <th>Score</th>
+            <th>Date</th>
+            <th>Action</th>
+        </tr>
+
+        </thead>
+
+        <tbody>
+
+        {% for row in investigations %}
+
+        <tr>
+
+            <td>{{ row["id"] }}</td>
+
+            <td>{{ row["ip"] }}</td>
+
+            <td>{{ row["country"] }}</td>
+
+            <td>{{ row["city"] }}</td>
+
+            <td>{{ row["threat_level"] }}</td>
+
+            <td>{{ row["abuse_score"] }}</td>
+
+            <td>{{ row["investigated_at"] }}</td>
+
+            <td>
+
+               <div class="mb-3">
+
+    <a href="/"
+       class="btn btn-primary">
+
+        Dashboard
+
+    </a>
+
+    <a href="/bulk"
+       class="btn btn-info">
+
+        Bulk Analysis
+
+    </a>
+
+</div>
+
+            </td>
+
+        </tr>
+
+        {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+</body>
+
+</html>

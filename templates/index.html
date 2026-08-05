@@ -14,12 +14,61 @@
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
           rel="stylesheet">
-
+    
+    <link rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 </head>
 
 <body class="bg-light">
 
 <div class="container mt-5">
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark rounded mb-4">
+
+    <div class="container-fluid">
+
+        <a class="navbar-brand"
+           href="/">
+
+            IP Intelligence Dashboard
+
+        </a>
+
+        <div>
+
+            <a href="/"
+               class="btn btn-outline-light me-2">
+
+                Dashboard
+
+            </a>
+
+            <a href="/history"
+               class="btn btn-outline-light me-2">
+
+                History
+
+            </a>
+
+            <a href="/bulk"
+   class="btn btn-outline-light me-2">
+
+    Bulk Analysis
+
+</a>
+
+<a href="/analytics"
+   class="btn btn-outline-light">
+
+    Analytics
+
+</a>
+
+        </div>
+
+    </div>
+
+</nav>
 
     <div class="row justify-content-center">
 
@@ -40,6 +89,64 @@
                     <p class="text-muted">
                         Enter an IPv4 or IPv6 address to begin investigation.
                     </p>
+
+                    <div class="row mb-4">
+
+    <div class="col-md-4">
+
+        <div class="card text-center shadow-sm">
+
+            <div class="card-body">
+
+                <h5>Geolocation</h5>
+
+                <p class="mb-0">
+                    Multi-Provider
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-4">
+
+        <div class="card text-center shadow-sm">
+
+            <div class="card-body">
+
+                <h5>Threat Intelligence</h5>
+
+                <p class="mb-0">
+                    AbuseIPDB Enabled
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-4">
+
+        <div class="card text-center shadow-sm">
+
+            <div class="card-body">
+
+                <h5>Bulk Analysis</h5>
+
+                <p class="mb-0">
+                    Available
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
 
                     <form method="POST">
 
@@ -62,9 +169,9 @@
 
                         <button
                                 type="submit"
-                                class="btn btn-primary">
+                                class="btn btn-primary w-100">
 
-                            Investigate
+                            Investigate IP
 
                         </button>
 
@@ -153,6 +260,95 @@
 
                     {% endif %}
 
+                    {% if threat_details and threat_details.success %}
+
+                    <hr>
+
+                    <h4>Threat Intelligence</h4>
+
+                    <table class="table table-bordered">
+
+                        <tr>
+                            <th>Threat Level</th>
+                            <td>
+
+    {% if threat_details.threat_level == "HIGH" %}
+
+        <span class="badge bg-danger">
+            HIGH
+        </span>
+
+    {% elif threat_details.threat_level == "MEDIUM" %}
+
+        <span class="badge bg-warning text-dark">
+            MEDIUM
+        </span>
+
+    {% else %}
+
+        <span class="badge bg-success">
+            LOW
+        </span>
+
+    {% endif %}
+
+</td>
+                        </tr>
+
+                        <tr>
+                            <th>Abuse Confidence Score</th>
+                            <td>{{ threat_details.score }}%</td>
+                        </tr>
+
+                        <tr>
+                            <th>Total Reports</th>
+                            <td>{{ threat_details.reports }}</td>
+                        </tr>
+
+                        <tr>
+                            <th>Last Reported</th>
+                            <td>{{ threat_details.last_reported }}</td>
+                        </tr>
+
+                        <tr>
+                            <th>Usage Type</th>
+                            <td>{{ threat_details.usage_type }}</td>
+                        </tr>
+
+                        <tr>
+                            <th>Domain</th>
+                            <td>{{ threat_details.domain }}</td>
+                        </tr>
+
+                    </table>
+
+                    {% endif %}
+
+                    {% if ip_details and ip_details.success %}
+
+                    <hr>
+
+                    <h4>IP Location Map</h4>
+
+                    <div id="map"
+                        style="height: 450px;
+                                width: 100%;
+                                border-radius: 10px;">
+                    </div>
+
+                    {% endif %}
+
+                    {% if ip_details and threat_details %}
+
+                    <a href="/report?ip={{ ip_details.ip }}"
+                    class="btn btn-success mb-3">
+
+                        Download PDF Report
+
+                    </a>
+
+                    {% endif %}
+
                 </div>
 
             </div>
@@ -163,6 +359,46 @@
 
 </div>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+{% if ip_details and ip_details.success %}
+
+<script>
+
+    var latitude = {{ ip_details.latitude }};
+    var longitude = {{ ip_details.longitude }};
+
+    var map = L.map('map').setView(
+        [latitude, longitude],
+        10
+    );
+
+    L.tileLayer(
+        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+        {
+            maxZoom: 19,
+            attribution:
+                '&copy; OpenStreetMap contributors'
+        }
+    ).addTo(map);
+
+    L.marker([latitude, longitude])
+        .addTo(map)
+        .bindPopup(
+            "<b>{{ ip_details.city }}</b><br>" +
+            "{{ ip_details.country }}"
+        )
+        .openPopup();
+
+</script>
+
+{% endif %}
+
+
+<footer class="text-center mt-5 mb-3 text-muted">
+
+    IP Intelligence Dashboard • Cybersecurity Investigation Tool
+
+</footer>
 </body>
 
 </html>
